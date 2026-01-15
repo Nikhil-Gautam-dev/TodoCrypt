@@ -20,10 +20,13 @@ export interface EnvSchema {
     PORT: string;
     MONGODB_URI: string;
     JWT_SECRET: string;
+    JWT_EXPIRY: string;
 
     MONGO_SCHEMA_PATH: string;
     MONGO_CRYPT_LIB_PATH: string;
     MONGO_DB_NAME: string;
+
+    FRONTEND_ORIGIN: string;
 }
 
 
@@ -57,6 +60,8 @@ export class EnvConfig {
                 "MONGODB_URI",
                 "JWT_SECRET",
                 "MONGO_DB_NAME",
+                "FRONTEND_ORIGIN",
+                "JWT_EXPIRY"
             ];
 
         const env: Partial<EnvSchema> = {};

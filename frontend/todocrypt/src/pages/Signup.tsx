@@ -1,12 +1,17 @@
 import { useState, useEffect } from "react";
 import api from "../api/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/ui/Card";
+import { Lock, Mail, UserPlus } from "lucide-react";
 
 export default function Signup() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
     const { isAuthenticated, isLoading } = useAuth();
 
@@ -21,7 +26,9 @@ export default function Signup() {
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="text-lg">Loading...</div>
+                <div className="flex flex-col items-center gap-4">
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                </div>
             </div>
         );
     }
@@ -29,42 +36,80 @@ export default function Signup() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
+        setIsSubmitting(true);
 
         try {
             await api.post("/auth/signup", { email, password });
             navigate("/login");
         } catch (err: any) {
             setError(err?.response?.data?.message || "Signup failed");
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center">
-            <form onSubmit={handleSubmit} className="w-96 p-6 border rounded">
-                <h2 className="text-xl font-semibold mb-4">Sign Up</h2>
-
-                {error && <p className="text-red-500 mb-2">{error}</p>}
-
-                <input
-                    type="email"
-                    placeholder="Email"
-                    className="w-full p-2 border mb-3"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-
-                <input
-                    type="password"
-                    placeholder="Password"
-                    className="w-full p-2 border mb-4"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-
-                <button className="w-full bg-black text-white p-2">
-                    Create Account
-                </button>
-            </form>
+        <div className="min-h-screen flex items-center justify-center p-4">
+            <Card className="w-full max-w-md border-white/5 bg-zinc-900/40 backdrop-blur-md shadow-2xl">
+                <CardHeader className="space-y-1 text-center">
+                    <div className="flex justify-center mb-4">
+                        <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20">
+                            <UserPlus className="w-10 h-10 text-primary" />
+                        </div>
+                    </div>
+                    <CardTitle className="text-2xl font-bold tracking-tight text-white">Create Account</CardTitle>
+                    <CardDescription>Join TodoCrypt to secure your tasks</CardDescription>
+                </CardHeader>
+                <form onSubmit={handleSubmit}>
+                    <CardContent className="space-y-4">
+                        {error && (
+                            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-medium">
+                                {error}
+                            </div>
+                        )}
+                        <div className="space-y-2">
+                            <div className="relative">
+                                <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
+                                <Input
+                                    type="email"
+                                    placeholder="Email address"
+                                    className="pl-10"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <div className="relative">
+                                <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
+                                <Input
+                                    type="password"
+                                    placeholder="Password"
+                                    className="pl-10"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </CardContent>
+                    <CardFooter className="flex flex-col gap-4">
+                        <Button
+                            className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20"
+                            disabled={isSubmitting}
+                        >
+                            {isSubmitting ? "Creating Account..." : "Create Secure Vault"}
+                        </Button>
+                        <p className="text-center text-sm text-muted-foreground">
+                            Already have an account?{" "}
+                            <Link to="/login" className="text-primary hover:text-primary/80 hover:underline font-medium transition-colors">
+                                Login
+                            </Link>
+                        </p>
+                    </CardFooter>
+                </form>
+            </Card>
         </div>
     );
 }

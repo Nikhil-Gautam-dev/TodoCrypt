@@ -8,9 +8,12 @@ export interface JwtPayload {
 export class TokenService {
     private static instance: TokenService;
     private readonly secret: string;
+    private readonly expiry: string;
 
     private constructor() {
-        this.secret = EnvConfig.getInstance().config.JWT_SECRET;
+        const config = EnvConfig.getInstance().config;
+        this.secret = config.JWT_SECRET;
+        this.expiry = config.JWT_EXPIRY;
     }
 
     public static getInstance(): TokenService {
@@ -24,6 +27,7 @@ export class TokenService {
         payload: JwtPayload,
         options: SignOptions = { expiresIn: "1h" }
     ): string {
+        options.expiresIn = this.expiry as any;
         return jwt.sign(payload, this.secret, options);
     }
 

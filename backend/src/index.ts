@@ -3,6 +3,7 @@
 import { createApp } from "./app";
 import { EnvConfig } from "./config/env";
 import { EncryptedMongoClient } from "./config/db";
+import { logger } from "./utils/logger";
 
 async function bootstrap(): Promise<void> {
     try {
@@ -11,20 +12,20 @@ async function bootstrap(): Promise<void> {
         // Initialize database first
         const encryptedMongo = EncryptedMongoClient.getInstance();
         await encryptedMongo.init();
-        console.log("Database initialized successfully");
+        logger.info("Database initialized successfully");
 
         // Create app after database is initialized
-        const app = createApp();
+        const app = createApp(config);
 
         const server = app.listen(config.PORT, () => {
-            console.log(`Server running on port ${config.PORT}`);
+            logger.info(`Server running on port ${config.PORT}`);
         });
 
         /**
          * Graceful shutdown
          */
         const shutdown = async (signal: string) => {
-            console.log(`Received ${signal}. Shutting down...`);
+            logger.info(`Received ${signal}. Shutting down...`);
             await encryptedMongo.close();
             server.close(() => process.exit(0));
         };
@@ -32,7 +33,7 @@ async function bootstrap(): Promise<void> {
         process.on("SIGINT", shutdown);
         process.on("SIGTERM", shutdown);
     } catch (error) {
-        console.error("Startup failed:", error);
+        logger.error("Startup failed:", error);
         process.exit(1);
     }
 }

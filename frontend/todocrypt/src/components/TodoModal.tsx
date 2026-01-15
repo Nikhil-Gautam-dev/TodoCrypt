@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "./ui/Button";
+import { Input } from "./ui/Input";
+import { X } from "lucide-react";
 
 interface Props {
     isOpen: boolean;
@@ -20,45 +24,89 @@ export default function TodoModal({
         if (initialData) {
             setTitle(initialData.title);
             setDescription(initialData.description);
+        } else {
+            setTitle("");
+            setDescription("");
         }
-    }, [initialData]);
-
-    if (!isOpen) return null;
+    }, [initialData, isOpen]);
 
     return (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-            <div className="bg-white p-6 w-96 rounded">
-                <h2 className="text-lg font-semibold mb-4">
-                    {initialData ? "Edit Todo" : "Add Todo"}
-                </h2>
+        <AnimatePresence>
+            {isOpen && (
+                <>
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={onClose}
+                        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+                    />
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            className="pointer-events-auto w-full max-w-md rounded-xl border border-white/10 bg-black/90 p-6 shadow-2xl"
+                        >
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-2xl font-bold tracking-tight text-white">
+                                    {initialData ? "Edit Task" : "New Task"}
+                                </h2>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={onClose}
+                                    className="rounded-full hover:bg-white/10 text-gray-400 hover:text-white"
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </div>
 
-                <input
-                    className="w-full border p-2 mb-3"
-                    placeholder="Title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                />
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-400">Title</label>
+                                    <Input
+                                        placeholder="What needs to be done?"
+                                        value={title}
+                                        onChange={(e) => setTitle(e.target.value)}
+                                        className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-primary"
+                                    />
+                                </div>
 
-                <textarea
-                    className="w-full border p-2 mb-4"
-                    placeholder="Description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                />
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-400">Description</label>
+                                    <textarea
+                                        className="flex min-h-[120px] w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+                                        placeholder="Add some details..."
+                                        value={description}
+                                        onChange={(e) => setDescription(e.target.value)}
+                                    />
+                                </div>
 
-                <div className="flex justify-end gap-2">
-                    <button onClick={onClose}>Cancel</button>
-                    <button
-                        className="bg-black text-white px-4 py-1"
-                        onClick={() => {
-                            onSubmit({ title, description });
-                            onClose();
-                        }}
-                    >
-                        Save
-                    </button>
-                </div>
-            </div>
-        </div>
+                                <div className="flex justify-end gap-3 pt-4">
+                                    <Button
+                                        variant="ghost"
+                                        onClick={onClose}
+                                        className="text-gray-400 hover:text-white hover:bg-white/10"
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        onClick={() => {
+                                            onSubmit({ title, description });
+                                            onClose();
+                                        }}
+                                        disabled={!title.trim()}
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90"
+                                    >
+                                        {initialData ? "Save Changes" : "Create Task"}
+                                    </Button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                </>
+            )}
+        </AnimatePresence>
     );
 }

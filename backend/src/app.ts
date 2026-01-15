@@ -3,8 +3,11 @@
 import express, { Application, Request, Response, NextFunction } from "express";
 import cors from "cors";
 import createApiRouter from "./apiRouter";
+import { requestLoggerMiddleware } from "./middlewares/request-logger.middleware";
+import { logger } from "./utils/logger"
+import { EnvSchema } from "./config/env";
 
-export function createApp(): Application {
+export function createApp(config: EnvSchema): Application {
     const app: Application = express();
 
     /**
@@ -12,13 +15,16 @@ export function createApp(): Application {
      */
     app.use(
         cors({
-            origin: "*",
+            origin: config.FRONTEND_ORIGIN,
             methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
             allowedHeaders: ["Content-Type", "Authorization"],
         })
     );
 
     app.use(express.json());
+
+    // Request/Response logging middleware
+    app.use(requestLoggerMiddleware);
 
     /**
      * API routes
@@ -29,7 +35,7 @@ export function createApp(): Application {
      * Global error handler (last middleware)
      */
     app.use((err: Error, _: Request, res: Response, __: NextFunction) => {
-        console.error(err.stack);
+        logger.error(err.stack);
         res.status(500).json({ message: "Something went wrong!" });
     });
 

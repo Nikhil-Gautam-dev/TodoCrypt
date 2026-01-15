@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { IUser } from "../models/user.model";
 import { EncryptedMongoClient } from "../config/db";
 import { TokenService } from "../services/token.service";
-
+import { logger } from "../utils/logger"
 export class AuthController {
     private userCollection: Collection<IUser>;
     private tokenService: TokenService;
@@ -57,7 +57,7 @@ export class AuthController {
                 userId: result.insertedId,
             });
         } catch (error) {
-            console.error("Signup error:", error);
+            logger.error("Signup error:", error);
             return res.status(500).json({
                 success: false,
                 message: "Internal server error",
@@ -106,7 +106,7 @@ export class AuthController {
                 token,
             });
         } catch (error) {
-            console.error("Login error:", error);
+            logger.error("Login error:", error);
             return res.status(500).json({
                 success: false,
                 message: "Internal server error",
