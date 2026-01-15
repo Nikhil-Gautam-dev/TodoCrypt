@@ -98,7 +98,7 @@ Experience the power of secure, encrypted todo management firsthand. Create an a
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/yourusername/todocrypt.git
+   git clone https://github.com/Nikhil-Gautam-dev/TodoCrypt.git
    cd todocrypt
    ```
 
@@ -282,8 +282,8 @@ This project is licensed under the ISC License - see the [LICENSE](LICENSE) file
 **Nikhil** - Creator of mirage-encryption
 
 - 📦 **npm Package**: [mirage-encryption](https://www.npmjs.com/package/mirage-encryption)
-- 🐙 **GitHub**: [@yourusername](https://github.com/yourusername)
-- 💼 **LinkedIn**: [Your LinkedIn](https://linkedin.com/in/yourprofile)
+- 🐙 **GitHub**: [Nikhil-Gautam-dev](https://github.com/Nikhil-Gautam-dev)
+- 💼 **LinkedIn**: [Nikhil Malhotra](www.linkedin.com/in/nikhil-malhotra-80a344218)
 
 > _"Building secure, developer-friendly solutions for MongoDB encryption"_
 
