@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import fs from "fs";
+import { validateCryptSharedLib } from "mirage-encryption";
 import path from "path";
 
 /**
@@ -89,6 +90,8 @@ export class EnvConfig {
 
         this.assertFileExists(schemaPath, "MongoDB CSFLE schema file");
         this.assertFileExists(cryptLibPath, "MongoDB crypt shared library");
+
+        validateCryptSharedLib(cryptLibPath);
 
         env.MONGO_SCHEMA_PATH = schemaPath;
         env.MONGO_CRYPT_LIB_PATH = cryptLibPath;
