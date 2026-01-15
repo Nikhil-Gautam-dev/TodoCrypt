@@ -5,7 +5,7 @@
   "main": "dist/index.mjs",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only --quiet src/index.ts",
-    "build": "tsup && cp -r public dist/ && cp .env dist/",
+    "build": "tsup",
     "build:docker": "tsup && cp -r public dist/",
     "start": "node dist/index.mjs"
   },
