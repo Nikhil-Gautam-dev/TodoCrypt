@@ -1,0 +1,20 @@
+meta {
+  name: delete by id
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:8080/api/v1/todo/6968b3720918e12d4f43fb39
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTY4YTk4MDEzMjRhYWMxZDIyNGJkNDYiLCJpYXQiOjE3Njg0NjY4NTQsImV4cCI6MTc2ODQ3MDQ1NH0.2LcYPxRhEhfWlaipTvNQJCeV2r1ssaeAaXkoQz4HH9s
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

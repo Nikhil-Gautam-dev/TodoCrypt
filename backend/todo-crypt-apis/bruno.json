@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "todo-crypt-apis",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

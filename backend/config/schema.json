@@ -1,0 +1,13 @@
+[
+    {
+        "todocrypt.users": {
+            "email": "string"
+        }
+    },
+    {
+        "todocrypt.todos": {
+            "title": "string",
+            "description": "string"
+        }
+    }
+]

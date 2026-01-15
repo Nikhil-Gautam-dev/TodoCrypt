@@ -1,0 +1,20 @@
+meta {
+  name: create todo
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:8080/api/v1/user
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTY4YTk4MDEzMjRhYWMxZDIyNGJkNDYiLCJpYXQiOjE3Njg0NjY4NTQsImV4cCI6MTc2ODQ3MDQ1NH0.2LcYPxRhEhfWlaipTvNQJCeV2r1ssaeAaXkoQz4HH9s
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
