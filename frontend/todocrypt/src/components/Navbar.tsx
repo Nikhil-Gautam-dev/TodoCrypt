@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { Button } from "./ui/Button";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Shield } from "lucide-react";
 
 export default function Navbar() {
     const { isAuthenticated, logout } = useAuth();
@@ -18,9 +18,17 @@ export default function Navbar() {
 
                 <div className="flex items-center gap-4">
                     {isAuthenticated ? (
-                        <Button variant="ghost" onClick={logout} className="text-muted-foreground hover:text-white hover:bg-white/5">
-                            Logout
-                        </Button>
+                        <>
+                            <Link to="/security">
+                                <Button variant="ghost" className="text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 flex items-center gap-1.5">
+                                    <Shield className="w-4 h-4" />
+                                    <span>Security</span>
+                                </Button>
+                            </Link>
+                            <Button variant="ghost" onClick={logout} className="text-muted-foreground hover:text-white hover:bg-white/5">
+                                Logout
+                            </Button>
+                        </>
                     ) : (
                         <>
                             <Link to="/login">

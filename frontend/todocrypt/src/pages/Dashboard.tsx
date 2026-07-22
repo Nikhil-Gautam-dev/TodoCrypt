@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { TodoAPI, type Todo } from "../api/todos";
 import TodoCard from "../components/TodoCard";
 import TodoModal from "../components/TodoModal";
+import { CiphertextInspectorModal } from "../components/CiphertextInspectorModal";
 import { Button } from "../components/ui/Button";
 import { Plus, Shield, Lock } from "lucide-react";
 import { motion } from "framer-motion";
@@ -11,6 +12,7 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+    const [inspectTodoId, setInspectTodoId] = useState<string | null>(null);
 
     const fetchTodos = async () => {
         const res = await TodoAPI.getAll();
@@ -111,6 +113,7 @@ export default function Dashboard() {
                                     setModalOpen(true);
                                 }}
                                 onDelete={() => handleDelete(todo._id)}
+                                onInspect={() => setInspectTodoId(todo._id)}
                             />
                         </motion.div>
                     ))}
@@ -133,6 +136,14 @@ export default function Dashboard() {
                         : undefined
                 }
             />
+
+            {inspectTodoId && (
+                <CiphertextInspectorModal
+                    todoId={inspectTodoId}
+                    isOpen={Boolean(inspectTodoId)}
+                    onClose={() => setInspectTodoId(null)}
+                />
+            )}
         </div>
     );
 }

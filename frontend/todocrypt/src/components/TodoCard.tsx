@@ -2,7 +2,7 @@ import type { Todo } from "../api/todos";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/Card";
 import { Button } from "./ui/Button";
 import { Badge } from "./ui/Badge";
-import { Check, Edit2, Trash2, Undo2, Calendar } from "lucide-react";
+import { Check, Edit2, Trash2, Undo2, Calendar, ShieldCheck } from "lucide-react";
 import { cn } from "../lib/utils";
 
 interface Props {
@@ -10,9 +10,10 @@ interface Props {
     onEdit: () => void;
     onDelete: () => void;
     onToggle: () => void;
+    onInspect?: () => void;
 }
 
-export default function TodoCard({ todo, onEdit, onDelete, onToggle }: Props) {
+export default function TodoCard({ todo, onEdit, onDelete, onToggle, onInspect }: Props) {
     return (
         <Card className={cn(
             "w-full transition-all duration-300 group border-white/5 bg-zinc-900/40 backdrop-blur-md hover:border-primary/20 hover:bg-zinc-900/60 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1",
@@ -52,6 +53,18 @@ export default function TodoCard({ todo, onEdit, onDelete, onToggle }: Props) {
             </CardContent>
 
             <CardFooter className="flex justify-end gap-1 pt-2 border-t border-white/5 mt-auto">
+                {onInspect && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onInspect}
+                        className="h-8 w-8 p-0 rounded-full hover:bg-emerald-500/20 hover:text-emerald-400 text-emerald-500/80 transition-colors"
+                        title="Inspect MongoDB Ciphertext"
+                    >
+                        <ShieldCheck className="h-4 w-4" />
+                    </Button>
+                )}
+
                 <Button
                     variant="ghost"
                     size="sm"

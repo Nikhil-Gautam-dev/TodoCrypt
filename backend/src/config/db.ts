@@ -54,6 +54,8 @@ export class EncryptedMongoClient {
 
     private client!: MongoClient;
     private db!: Db;
+    private rawClient!: MongoClient;
+    private rawDb!: Db;
     private encryptionService!: ServerEncryptionService;
     private config: EnvSchema;
 
@@ -111,6 +113,12 @@ export class EncryptedMongoClient {
         await this.client.connect();
 
         this.db = this.client.db(this.config.MONGO_DB_NAME);
+
+        // Standard unencrypted client for inspecting raw stored ciphertext (Binary Subtype 6)
+        this.rawClient = new MongoClient(this.config.MONGODB_URI);
+        await this.rawClient.connect();
+        this.rawDb = this.rawClient.db(this.config.MONGO_DB_NAME);
+
         this.initialized = true;
     }
 
@@ -128,12 +136,28 @@ export class EncryptedMongoClient {
     }
 
     /**
+     * Get MongoDB collection without CSFLE decryption (returns raw Binary ciphertext)
+     */
+    public getRawCollection<T extends Document = Document>(collectionName: string): Collection<T> {
+        if (!this.initialized) {
+            throw new Error(
+                "EncryptedMongoClient not initialized. Call init() first."
+            );
+        }
+
+        return this.rawDb.collection<T>(collectionName);
+    }
+
+    /**
      * Graceful shutdown
      */
     public async close(): Promise<void> {
         if (this.client) {
             await this.client.close();
-            this.initialized = false;
         }
+        if (this.rawClient) {
+            await this.rawClient.close();
+        }
+        this.initialized = false;
     }
 }

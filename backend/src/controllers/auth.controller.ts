@@ -5,10 +5,13 @@ import bcrypt from "bcryptjs";
 import { IUser } from "../models/user.model";
 import { EncryptedMongoClient } from "../config/db";
 import { TokenService } from "../services/token.service";
+import { AuditService } from "../services/audit.service";
 import { logger } from "../utils/logger"
+
 export class AuthController {
     private userCollection: Collection<IUser>;
     private tokenService: TokenService;
+    private auditService: AuditService;
 
     constructor() {
         this.userCollection = EncryptedMongoClient
@@ -16,6 +19,7 @@ export class AuthController {
             .getCollection<IUser>("users");
 
         this.tokenService = TokenService.getInstance();
+        this.auditService = AuditService.getInstance();
     }
 
     /**
@@ -51,6 +55,16 @@ export class AuthController {
             };
 
             const result = await this.userCollection.insertOne(user);
+            const newUserId = String(result.insertedId);
+
+            await this.auditService.logEvent({
+                userId: newUserId,
+                action: "USER_SIGNUP",
+                status: "SUCCESS",
+                ipAddress: req.ip,
+                userAgent: req.get("User-Agent"),
+                details: `Registered account with email: ${email}`,
+            });
 
             return res.status(201).json({
                 success: true,
@@ -82,6 +96,14 @@ export class AuthController {
             const user = await this.userCollection.findOne({ email });
 
             if (!user) {
+                await this.auditService.logEvent({
+                    action: "USER_LOGIN_FAILED",
+                    status: "FAILURE",
+                    ipAddress: req.ip,
+                    userAgent: req.get("User-Agent"),
+                    details: `Failed login attempt for non-existent user: ${email}`,
+                });
+
                 return res.status(401).json({
                     success: false,
                     message: "Invalid credentials",
@@ -91,6 +113,15 @@ export class AuthController {
             const isMatch = await bcrypt.compare(password, user.password);
 
             if (!isMatch) {
+                await this.auditService.logEvent({
+                    userId: String(user._id),
+                    action: "USER_LOGIN_FAILED",
+                    status: "FAILURE",
+                    ipAddress: req.ip,
+                    userAgent: req.get("User-Agent"),
+                    details: `Failed login attempt (wrong password) for: ${email}`,
+                });
+
                 return res.status(401).json({
                     success: false,
                     message: "Invalid credentials",
@@ -99,6 +130,15 @@ export class AuthController {
 
             const token = this.tokenService.generateToken({
                 userId: String(user._id),
+            });
+
+            await this.auditService.logEvent({
+                userId: String(user._id),
+                action: "USER_LOGIN_SUCCESS",
+                status: "SUCCESS",
+                ipAddress: req.ip,
+                userAgent: req.get("User-Agent"),
+                details: `Successfully authenticated session for: ${email}`,
             });
 
             return res.status(200).json({

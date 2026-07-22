@@ -2,15 +2,18 @@ import { Request, Response } from "express";
 import { Collection, ObjectId } from "mongodb";
 import { EncryptedMongoClient } from "../config/db";
 import { ITodo } from "../models/todo.model";
+import { AuditService } from "../services/audit.service";
 import { logger } from "../utils/logger";
 
 export class TodoController {
     private todoCollection: Collection<ITodo>;
+    private auditService: AuditService;
 
     constructor() {
         this.todoCollection = EncryptedMongoClient
             .getInstance()
             .getCollection<ITodo>("todos");
+        this.auditService = AuditService.getInstance();
     }
 
     /**
@@ -39,7 +42,16 @@ export class TodoController {
                 updatedAt: timestamp,
             };
 
-            await this.todoCollection.insertOne(todo);
+            const result = await this.todoCollection.insertOne(todo);
+
+            await this.auditService.logEvent({
+                userId,
+                action: "TODO_CREATED",
+                status: "SUCCESS",
+                ipAddress: req.ip,
+                userAgent: req.get("User-Agent"),
+                details: `Created encrypted todo (ID: ${result.insertedId})`,
+            });
 
             return res.status(201).json({
                 success: true,
@@ -155,6 +167,15 @@ export class TodoController {
                 });
             }
 
+            await this.auditService.logEvent({
+                userId,
+                action: "TODO_UPDATED",
+                status: "SUCCESS",
+                ipAddress: req.ip,
+                userAgent: req.get("User-Agent"),
+                details: `Updated encrypted todo (ID: ${id})`,
+            });
+
             return res.status(200).json({
                 success: true,
                 message: "Todo updated successfully",
@@ -194,6 +215,15 @@ export class TodoController {
                     message: "Todo not found",
                 });
             }
+
+            await this.auditService.logEvent({
+                userId,
+                action: "TODO_DELETED",
+                status: "SUCCESS",
+                ipAddress: req.ip,
+                userAgent: req.get("User-Agent"),
+                details: `Deleted encrypted todo (ID: ${id})`,
+            });
 
             return res.status(200).json({
                 success: true,
@@ -235,15 +265,26 @@ export class TodoController {
                 });
             }
 
+            const newCompletedState = !todo.completed;
+
             await this.todoCollection.updateOne(
                 { _id: todo._id },
                 {
                     $set: {
-                        completed: !todo.completed,
+                        completed: newCompletedState,
                         updatedAt: new Date(),
                     },
                 }
             );
+
+            await this.auditService.logEvent({
+                userId,
+                action: "TODO_COMPLETED_TOGGLED",
+                status: "SUCCESS",
+                ipAddress: req.ip,
+                userAgent: req.get("User-Agent"),
+                details: `Toggled completion status to ${newCompletedState} (ID: ${id})`,
+            });
 
             return res.status(200).json({
                 success: true,
