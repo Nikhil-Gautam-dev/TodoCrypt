@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { Collection, ObjectId, Binary } from "mongodb";
 import { EncryptedMongoClient } from "../config/db";
 import { AuditService } from "../services/audit.service";
+import { ExplicitEncryptionService } from "../services/explicit-encryption.service";
 import { logger } from "../utils/logger";
 
 function formatRawBson(obj: any): any {
@@ -126,17 +127,19 @@ export class SecurityController {
                 });
             }
 
-            // 1. Fetch decrypted todo through EncryptedMongoClient (CSFLE auto-decrypted)
-            const decryptedTodo = await EncryptedMongoClient.getInstance()
+            // 1. Fetch decrypted todo through EncryptedMongoClient & ExplicitEncryptionService
+            const rawDecryptedTodo = await EncryptedMongoClient.getInstance()
                 .getCollection("todos")
                 .findOne({ _id: new ObjectId(id as string), userId });
 
-            if (!decryptedTodo) {
+            if (!rawDecryptedTodo) {
                 return res.status(404).json({
                     success: false,
                     message: "Todo not found",
                 });
             }
+
+            const decryptedTodo = await ExplicitEncryptionService.getInstance().processTodoForRead(rawDecryptedTodo);
 
             // 2. Fetch raw todo directly from raw unencrypted MongoClient (BSON Binary subtype 6 ciphertext)
             const rawTodo = await EncryptedMongoClient.getInstance()

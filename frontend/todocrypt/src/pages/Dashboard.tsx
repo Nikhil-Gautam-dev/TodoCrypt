@@ -132,6 +132,8 @@ export default function Dashboard() {
                         ? {
                             title: editingTodo.title,
                             description: editingTodo.description,
+                            secretNote: editingTodo.secretNote,
+                            encryptionConfig: editingTodo.encryptionConfig,
                         }
                         : undefined
                 }

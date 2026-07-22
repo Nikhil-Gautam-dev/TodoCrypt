@@ -3,17 +3,20 @@ import { Collection, ObjectId } from "mongodb";
 import { EncryptedMongoClient } from "../config/db";
 import { ITodo } from "../models/todo.model";
 import { AuditService } from "../services/audit.service";
+import { ExplicitEncryptionService } from "../services/explicit-encryption.service";
 import { logger } from "../utils/logger";
 
 export class TodoController {
     private todoCollection: Collection<ITodo>;
     private auditService: AuditService;
+    private explicitEncryptionService: ExplicitEncryptionService;
 
     constructor() {
         this.todoCollection = EncryptedMongoClient
             .getInstance()
             .getCollection<ITodo>("todos");
         this.auditService = AuditService.getInstance();
+        this.explicitEncryptionService = ExplicitEncryptionService.getInstance();
     }
 
     /**
@@ -22,7 +25,7 @@ export class TodoController {
     public createTodo = async (req: Request, res: Response) => {
         try {
             const { userId } = (req as any).user;
-            const { title, description } = req.body;
+            const { title, description, secretNote, encryptionConfig } = req.body;
 
             if (!title || !description) {
                 return res.status(400).json({
@@ -33,10 +36,19 @@ export class TodoController {
 
             const timestamp = new Date();
 
-            const todo: ITodo = {
-                userId,
+            const processedData = await this.explicitEncryptionService.processTodoForWrite(
                 title,
                 description,
+                secretNote,
+                encryptionConfig
+            );
+
+            const todo: ITodo = {
+                userId,
+                title: processedData.title,
+                description: processedData.description,
+                secretNote: processedData.secretNote,
+                encryptionConfig: processedData.encryptionConfig,
                 completed: false,
                 createdAt: timestamp,
                 updatedAt: timestamp,
@@ -50,7 +62,7 @@ export class TodoController {
                 status: "SUCCESS",
                 ipAddress: req.ip,
                 userAgent: req.get("User-Agent"),
-                details: `Created encrypted todo (ID: ${result.insertedId})`,
+                details: `Created todo with explicit encryption config (ID: ${result.insertedId})`,
             });
 
             return res.status(201).json({
@@ -73,10 +85,14 @@ export class TodoController {
         try {
             const { userId } = (req as any).user;
 
-            const todos = await this.todoCollection
+            const rawTodos = await this.todoCollection
                 .find({ userId })
                 .sort({ createdAt: -1 })
                 .toArray();
+
+            const todos = await Promise.all(
+                rawTodos.map((todo) => this.explicitEncryptionService.processTodoForRead(todo))
+            );
 
             return res.status(200).json({
                 success: true,
@@ -107,17 +123,19 @@ export class TodoController {
                 });
             }
 
-            const todo = await this.todoCollection.findOne({
+            const rawTodo = await this.todoCollection.findOne({
                 _id: new ObjectId(id as string),
                 userId,
             });
 
-            if (!todo) {
+            if (!rawTodo) {
                 return res.status(404).json({
                     success: false,
                     message: "Todo not found",
                 });
             }
+
+            const todo = await this.explicitEncryptionService.processTodoForRead(rawTodo);
 
             return res.status(200).json({
                 success: true,
@@ -139,7 +157,7 @@ export class TodoController {
         try {
             const { userId } = (req as any).user;
             const { id } = req.params;
-            const { title, description } = req.body;
+            const { title, description, secretNote, encryptionConfig } = req.body;
 
             if (!ObjectId.isValid(id as string)) {
                 return res.status(400).json({
@@ -152,8 +170,37 @@ export class TodoController {
                 updatedAt: new Date(),
             };
 
-            if (title) updatePayload.title = title;
-            if (description) updatePayload.description = description;
+            if (title || description || secretNote || encryptionConfig) {
+                const existingTodo = await this.todoCollection.findOne({
+                    _id: new ObjectId(id as string),
+                    userId,
+                });
+
+                if (!existingTodo) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Todo not found",
+                    });
+                }
+
+                const currentDecrypted = await this.explicitEncryptionService.processTodoForRead(existingTodo);
+                const targetTitle = title !== undefined ? title : currentDecrypted.title;
+                const targetDescription = description !== undefined ? description : currentDecrypted.description;
+                const targetSecretNote = secretNote !== undefined ? secretNote : currentDecrypted.secretNote;
+                const targetConfig = encryptionConfig || currentDecrypted.encryptionConfig;
+
+                const processed = await this.explicitEncryptionService.processTodoForWrite(
+                    targetTitle,
+                    targetDescription,
+                    targetSecretNote,
+                    targetConfig
+                );
+
+                updatePayload.title = processed.title;
+                updatePayload.description = processed.description;
+                updatePayload.secretNote = processed.secretNote;
+                updatePayload.encryptionConfig = processed.encryptionConfig;
+            }
 
             const result = await this.todoCollection.updateOne(
                 { _id: new ObjectId(id as string), userId },
@@ -173,7 +220,7 @@ export class TodoController {
                 status: "SUCCESS",
                 ipAddress: req.ip,
                 userAgent: req.get("User-Agent"),
-                details: `Updated encrypted todo (ID: ${id})`,
+                details: `Updated todo (ID: ${id})`,
             });
 
             return res.status(200).json({
