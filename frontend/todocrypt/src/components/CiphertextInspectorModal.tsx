@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, Database, Cpu, X, Copy, Check, Lock, RefreshCw, AlertCircle } from "lucide-react";
+import { X, RefreshCw, Lock, Unlock, Database, Cpu, ArrowRight } from "lucide-react";
 import { SecurityAPI } from "../api/security";
 import type { RawTodoComparison } from "../api/security";
 
@@ -52,160 +52,148 @@ export const CiphertextInspectorModal: React.FC<CiphertextInspectorModalProps> =
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                    initial={{ opacity: 0, scale: 0.97, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                    transition={{ duration: 0.2 }}
-                    className="relative w-full max-w-5xl max-h-[90vh] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                    exit={{ opacity: 0, scale: 0.97, y: 10 }}
+                    transition={{ duration: 0.15 }}
+                    className="relative w-full max-w-5xl max-h-[92vh] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/80">
-                        <div className="flex items-center space-x-3">
-                            <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-                                <ShieldCheck className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                                    MongoDB CSFLE Ciphertext Inspector
-                                    <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                        mirage-encryption
-                                    </span>
-                                </h3>
-                                <p className="text-xs text-slate-400">
-                                    Compare raw encrypted MongoDB binary storage vs auto-decrypted application state
-                                </p>
-                            </div>
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                        <div>
+                            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                                MongoDB Client-Side Encryption Inspector
+                                <span className="text-xs px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono border border-emerald-200 font-bold">
+                                    mirage-encryption
+                                </span>
+                            </h3>
+                            <p className="text-xs text-slate-600 mt-0.5">
+                                Proving zero-trust data protection: MongoDB Database Storage vs Application Decrypted Output
+                            </p>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-1.5">
                             <button
                                 onClick={fetchComparisonData}
                                 disabled={loading}
-                                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors"
                                 title="Refresh data"
                             >
                                 <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
                             </button>
                             <button
                                 onClick={onClose}
-                                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
                     </div>
 
-                    {/* Explanatory Banner */}
-                    <div className="px-6 py-3 bg-indigo-950/40 border-b border-indigo-900/30 flex items-start space-x-3">
-                        <Lock className="w-5 h-5 text-indigo-400 mt-0.5 flex-shrink-0" />
-                        <div className="text-xs text-indigo-200/90 leading-relaxed">
-                            <strong className="text-indigo-300 font-semibold">How it works: </strong>
-                            The left view directly queries MongoDB without CSFLE decryption, revealing the raw{" "}
-                            <code className="text-emerald-300 font-mono">BinData(subType 6)</code> ciphertext. The right view displays the transparently decrypted output processed by <span className="underline decoration-indigo-400">mirage-encryption</span> in Node.js.
+                    {/* How It Works Explainer Banner */}
+                    <div className="bg-slate-100/80 px-6 py-3 border-b border-[#E2E8F0] flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-2 text-slate-700 font-medium">
+                            <Database className="w-4 h-4 text-amber-600 shrink-0" />
+                            <span><strong>1. Database Layer:</strong> Data is stored as raw binary ciphertext (<code className="bg-slate-200 px-1 py-0.5 rounded text-amber-800 font-mono">BinData Subtype 6</code>).</span>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-slate-400 hidden md:block shrink-0" />
+                        <div className="flex items-center gap-2 text-slate-700 font-medium">
+                            <Cpu className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span><strong>2. Application Layer:</strong> Node.js driver automatically decrypts data in-memory using <code className="bg-emerald-50 px-1 py-0.5 rounded text-emerald-800 font-mono">mirage-encryption</code>.</span>
                         </div>
                     </div>
 
-                    {/* Controls Bar */}
-                    <div className="flex items-center justify-between px-6 py-2.5 bg-slate-900/50 border-b border-slate-800 text-xs">
+                    {/* View Controls & Copy Button */}
+                    <div className="flex items-center justify-between px-6 py-2.5 bg-slate-50 border-b border-[#E2E8F0] text-xs">
                         <div className="flex items-center space-x-2">
-                            <span className="text-slate-400 font-medium">View Mode:</span>
                             <button
                                 onClick={() => setActiveTab("split")}
-                                className={`px-3 py-1 rounded-md transition-all font-medium ${
+                                className={`px-3 py-1 rounded-md text-xs transition-colors font-semibold ${
                                     activeTab === "split"
-                                        ? "bg-indigo-600 text-white shadow-sm"
-                                        : "text-slate-400 hover:text-white hover:bg-slate-800"
+                                        ? "bg-emerald-600 text-white shadow-xs"
+                                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
                                 }`}
                             >
-                                Side-by-Side
+                                Side-by-Side View
                             </button>
                             <button
                                 onClick={() => setActiveTab("raw")}
-                                className={`px-3 py-1 rounded-md transition-all font-medium ${
+                                className={`px-3 py-1 rounded-md text-xs transition-colors font-semibold ${
                                     activeTab === "raw"
-                                        ? "bg-indigo-600 text-white shadow-sm"
-                                        : "text-slate-400 hover:text-white hover:bg-slate-800"
+                                        ? "bg-emerald-600 text-white shadow-xs"
+                                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
                                 }`}
                             >
-                                Raw BSON Only
+                                Raw MongoDB Storage Only
                             </button>
                             <button
                                 onClick={() => setActiveTab("decrypted")}
-                                className={`px-3 py-1 rounded-md transition-all font-medium ${
+                                className={`px-3 py-1 rounded-md text-xs transition-colors font-semibold ${
                                     activeTab === "decrypted"
-                                        ? "bg-indigo-600 text-white shadow-sm"
-                                        : "text-slate-400 hover:text-white hover:bg-slate-800"
+                                        ? "bg-emerald-600 text-white shadow-xs"
+                                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
                                 }`}
                             >
-                                Decrypted Only
+                                Decrypted App Output Only
                             </button>
                         </div>
                         <button
                             onClick={handleCopyRaw}
                             disabled={!data}
-                            className="flex items-center space-x-1.5 px-3 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+                            className="px-3.5 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-700 text-xs transition-colors font-semibold border border-slate-300 shadow-xs"
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                            <span>{copied ? "Copied Raw BSON" : "Copy Raw Ciphertext"}</span>
+                            {copied ? "Copied BSON" : "Copy Raw BSON JSON"}
                         </button>
                     </div>
 
-                    {/* Content Area */}
-                    <div className="flex-1 overflow-y-auto p-6 min-h-[350px]">
+                    {/* Main Content Code Comparison Area */}
+                    <div className="flex-1 overflow-y-auto p-6 min-h-[340px] bg-[#F8FAFC]">
                         {loading ? (
-                            <div className="h-full flex flex-col items-center justify-center py-16 text-slate-400 space-y-3">
-                                <RefreshCw className="w-8 h-8 animate-spin text-indigo-500" />
-                                <p className="text-sm">Fetching raw BSON & decrypted documents from MongoDB...</p>
+                            <div className="h-full flex flex-col items-center justify-center py-16 text-slate-500 space-y-3">
+                                <RefreshCw className="w-6 h-6 animate-spin text-emerald-600" />
+                                <p className="text-sm font-medium">Fetching BSON comparison from MongoDB driver...</p>
                             </div>
                         ) : error ? (
-                            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center space-x-3">
-                                <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                                <div>
-                                    <h4 className="font-semibold text-sm">Error Loading Ciphertext</h4>
-                                    <p className="text-xs text-red-300/80">{error}</p>
-                                </div>
+                            <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+                                {error}
                             </div>
                         ) : data ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
-                                {/* Left Pane: Raw Encrypted BSON */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 h-full">
+                                {/* Left Pane: Raw Encrypted BSON Storage */}
                                 {(activeTab === "split" || activeTab === "raw") && (
-                                    <div className={`flex flex-col rounded-xl border border-slate-800 bg-slate-950 overflow-hidden ${activeTab === "raw" ? "md:col-span-2" : ""}`}>
-                                        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
-                                            <div className="flex items-center space-x-2 text-rose-400">
-                                                <Database className="w-4 h-4" />
-                                                <span className="text-xs font-bold uppercase tracking-wider">
-                                                    Raw MongoDB Storage (Ciphertext)
-                                                </span>
+                                    <div className={`flex flex-col rounded-xl border border-slate-800 bg-[#0F172A] overflow-hidden ${activeTab === "raw" ? "md:col-span-2" : ""}`}>
+                                        <div className="flex items-center justify-between px-4 py-2.5 bg-[#1E293B] border-b border-slate-800 text-xs">
+                                            <div className="flex items-center space-x-2 text-amber-400 font-bold">
+                                                <Lock className="w-4 h-4 text-amber-400" />
+                                                <span>Raw MongoDB Storage (Encrypted on Disk)</span>
                                             </div>
-                                            <span className="text-[10px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 font-mono">
-                                                Unencrypted Client Read
+                                            <span className="text-[10px] text-amber-300 font-mono font-bold bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">
+                                                BinData Subtype 6
                                             </span>
                                         </div>
-                                        <div className="p-4 overflow-x-auto font-mono text-xs text-slate-300 leading-relaxed max-h-[450px]">
-                                            <pre className="whitespace-pre-wrap break-all">
+                                        <div className="p-4 font-mono text-xs text-slate-100 leading-relaxed overflow-x-auto max-h-[380px]">
+                                            <pre className="whitespace-pre-wrap break-all text-amber-200/90 font-medium">
                                                 {JSON.stringify(data.rawCiphertext, null, 2)}
                                             </pre>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Right Pane: Decrypted Application View */}
+                                {/* Right Pane: Decrypted Application State */}
                                 {(activeTab === "split" || activeTab === "decrypted") && (
-                                    <div className={`flex flex-col rounded-xl border border-slate-800 bg-slate-950 overflow-hidden ${activeTab === "decrypted" ? "md:col-span-2" : ""}`}>
-                                        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
-                                            <div className="flex items-center space-x-2 text-emerald-400">
-                                                <Cpu className="w-4 h-4" />
-                                                <span className="text-xs font-bold uppercase tracking-wider">
-                                                    Application State (Auto-Decrypted)
-                                                </span>
+                                    <div className={`flex flex-col rounded-xl border border-slate-800 bg-[#0F172A] overflow-hidden ${activeTab === "decrypted" ? "md:col-span-2" : ""}`}>
+                                        <div className="flex items-center justify-between px-4 py-2.5 bg-[#1E293B] border-b border-slate-800 text-xs">
+                                            <div className="flex items-center space-x-2 text-emerald-400 font-bold">
+                                                <Unlock className="w-4 h-4 text-emerald-400" />
+                                                <span>Application State (Decrypted In-Memory)</span>
                                             </div>
-                                            <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-mono">
-                                                mirage-encryption Active
+                                            <span className="text-[10px] text-emerald-300 font-mono font-bold bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
+                                                Auto Decrypted
                                             </span>
                                         </div>
-                                        <div className="p-4 overflow-x-auto font-mono text-xs text-slate-300 leading-relaxed max-h-[450px]">
-                                            <pre className="whitespace-pre-wrap break-all">
+                                        <div className="p-4 font-mono text-xs text-slate-100 leading-relaxed overflow-x-auto max-h-[380px]">
+                                            <pre className="whitespace-pre-wrap break-all text-emerald-300/90 font-medium">
                                                 {JSON.stringify(data.decrypted, null, 2)}
                                             </pre>
                                         </div>
@@ -215,12 +203,14 @@ export const CiphertextInspectorModal: React.FC<CiphertextInspectorModalProps> =
                         ) : null}
                     </div>
 
-                    {/* Footer */}
-                    <div className="px-6 py-3 border-t border-slate-800 bg-slate-900/80 flex items-center justify-between text-xs text-slate-400">
-                        <span>Encrypted Fields: <strong className="text-indigo-400 font-mono">title, description</strong></span>
+                    {/* Explainer Footer */}
+                    <div className="px-6 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+                        <div>
+                            💡 <strong>Security Note:</strong> Even if an attacker gains full read access to MongoDB, encrypted fields remain unreadable ciphertext.
+                        </div>
                         <button
                             onClick={onClose}
-                            className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium transition-colors"
+                            className="px-4 py-1.5 rounded-md bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors self-end sm:self-auto"
                         >
                             Close Inspector
                         </button>

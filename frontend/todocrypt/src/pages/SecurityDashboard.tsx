@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { SecurityAPI } from "../api/security";
 import type { AuditLog, SecurityStats } from "../api/security";
-import { Shield, Key, Database, Cpu, Activity, Clock, RefreshCw, Lock, CheckCircle2, XCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import { RefreshCw } from "lucide-react";
 
 export default function SecurityDashboard() {
     const [logs, setLogs] = useState<AuditLog[]>([]);
@@ -40,11 +39,11 @@ export default function SecurityDashboard() {
             case "USER_LOGIN_FAILED":
                 return "Login Failed";
             case "TODO_CREATED":
-                return "Encrypted Todo Created";
+                return "Encrypted Item Created";
             case "TODO_UPDATED":
-                return "Encrypted Todo Updated";
+                return "Encrypted Item Updated";
             case "TODO_DELETED":
-                return "Encrypted Todo Deleted";
+                return "Encrypted Item Deleted";
             case "TODO_COMPLETED_TOGGLED":
                 return "Completion Status Toggled";
             case "RAW_CIPHERTEXT_INSPECTED":
@@ -56,32 +55,27 @@ export default function SecurityDashboard() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center p-4">
-                <div className="flex flex-col items-center gap-4">
-                    <RefreshCw className="h-10 w-10 text-indigo-500 animate-spin" />
-                    <p className="text-slate-400 text-sm font-medium">Loading Security Dashboard...</p>
-                </div>
+            <div className="min-h-screen flex items-center justify-center p-4 bg-[#F8FAFC]">
+                <p className="text-slate-600 font-medium text-sm">Loading Security Dashboard...</p>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen p-4 pt-24 md:p-8 md:pt-32 max-w-7xl mx-auto space-y-8">
+        <div className="min-h-screen p-4 pt-20 md:p-10 md:pt-24 max-w-7xl mx-auto space-y-8 bg-[#F8FAFC]">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
                 <div>
-                    <h1 className="text-3xl md:text-5xl font-black text-white flex items-center gap-3">
-                        <Shield className="w-9 h-9 text-indigo-400" />
-                        Security & Audit Dashboard
+                    <h1 className="text-2xl md:text-3xl font-bold text-slate-900">
+                        Security Audit Logs
                     </h1>
-                    <p className="text-slate-400 text-sm md:text-base mt-1">
-                        Real-time encryption status, KMS provider health, and session audit logs powered by{" "}
-                        <span className="text-indigo-400 font-semibold">mirage-encryption</span>
+                    <p className="text-slate-600 text-sm md:text-base mt-1">
+                        KMS status, CSFLE metrics, and session audit trails powered by <span className="text-emerald-700 font-semibold font-mono">mirage-encryption</span>
                     </p>
                 </div>
                 <button
                     onClick={loadData}
-                    className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition-all text-sm font-medium self-start md:self-auto"
+                    className="flex items-center space-x-2 px-4 py-2 rounded-md bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-xs transition-colors text-sm font-semibold self-start sm:self-auto"
                 >
                     <RefreshCw className="w-4 h-4" />
                     <span>Refresh Logs</span>
@@ -89,170 +83,99 @@ export default function SecurityDashboard() {
             </div>
 
             {error && (
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+                <div className="p-4 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
                     {error}
                 </div>
             )}
 
             {/* Metrics Overview Cards */}
             {stats && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md flex flex-col justify-between"
-                    >
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Encryption Engine</span>
-                            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
-                                <Cpu className="w-5 h-5" />
-                            </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Engine</span>
+                        <div className="mt-3">
+                            <div className="text-lg font-bold text-slate-900">mirage-encryption</div>
+                            <div className="text-xs text-emerald-800 font-mono font-bold mt-1">MongoDB CSFLE</div>
                         </div>
-                        <div className="mt-4">
-                            <div className="text-lg font-bold text-white leading-tight">mirage-encryption</div>
-                            <div className="text-xs text-indigo-400 font-mono mt-1">MongoDB CSFLE Enabled</div>
-                        </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.05 }}
-                        className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md flex flex-col justify-between"
-                    >
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">KMS Provider</span>
-                            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-                                <Key className="w-5 h-5" />
-                            </div>
+                    <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">KMS Provider</span>
+                        <div className="mt-3">
+                            <div className="text-lg font-bold text-slate-900">Local Master Key</div>
+                            <div className="text-xs text-emerald-800 font-mono font-bold mt-1">AES-256-GCM</div>
                         </div>
-                        <div className="mt-4">
-                            <div className="text-lg font-bold text-white leading-tight">Local Master Key</div>
-                            <div className="text-xs text-emerald-400 font-mono mt-1">AES-256-GCM Algorithm</div>
-                        </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md flex flex-col justify-between"
-                    >
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Key Vault</span>
-                            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
-                                <Database className="w-5 h-5" />
-                            </div>
+                    <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Key Vault</span>
+                        <div className="mt-3">
+                            <div className="text-lg font-bold text-slate-900">{stats.keyVault}</div>
+                            <div className="text-xs text-slate-600 font-mono mt-1">Key Collection</div>
                         </div>
-                        <div className="mt-4">
-                            <div className="text-lg font-bold text-white leading-tight">{stats.keyVault}</div>
-                            <div className="text-xs text-purple-400 font-mono mt-1">Isolated Vault Database</div>
-                        </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 }}
-                        className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md flex flex-col justify-between"
-                    >
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Protected Fields</span>
-                            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-                                <Lock className="w-5 h-5" />
-                            </div>
+                    <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Protected Fields</span>
+                        <div className="mt-3">
+                            <div className="text-3xl font-bold text-slate-900">{stats.metrics.userEncryptedFieldsCount}</div>
+                            <div className="text-xs text-emerald-800 font-mono font-bold mt-1">Encrypted Fields</div>
                         </div>
-                        <div className="mt-4">
-                            <div className="text-2xl font-bold text-white">{stats.metrics.userEncryptedFieldsCount}</div>
-                            <div className="text-xs text-amber-400 font-mono mt-1">Active Encrypted Fields</div>
-                        </div>
-                    </motion.div>
-                </div>
-            )}
-
-            {/* Encryption Schema Details */}
-            {stats && (
-                <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-6 backdrop-blur-md space-y-4">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                        <Lock className="w-5 h-5 text-indigo-400" />
-                        Configured CSFLE Field Encryption Schema
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {stats.encryptedCollections.map((col, idx) => (
-                            <div key={idx} className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                                <div>
-                                    <div className="text-sm font-mono font-bold text-indigo-300">{col.name}</div>
-                                    <div className="text-xs text-slate-400 mt-1">
-                                        Encrypted Fields: <span className="text-white font-mono">{col.fields.join(", ")}</span>
-                                    </div>
-                                </div>
-                                <span className="text-[10px] px-2 py-1 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase font-mono">
-                                    CSFLE Schema
-                                </span>
-                            </div>
-                        ))}
                     </div>
                 </div>
             )}
 
             {/* Audit Log Timeline */}
-            <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-6 backdrop-blur-md space-y-4">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                        <Activity className="w-5 h-5 text-emerald-400" />
-                        Security Audit Logs ({logs.length})
+            <div className="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-xs">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <h2 className="text-lg font-bold text-slate-900">
+                        Session Audit Events ({logs.length})
                     </h2>
-                    <span className="text-xs text-slate-400">Sorted by newest first</span>
+                    <span className="text-xs text-slate-500 font-mono font-semibold">Sorted by newest</span>
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
+                    <table className="w-full text-left text-sm border-collapse">
                         <thead>
-                            <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">
-                                <th className="py-3 px-4">Event Action</th>
-                                <th className="py-3 px-4">Status</th>
-                                <th className="py-3 px-4">Details</th>
-                                <th className="py-3 px-4">Client IP</th>
-                                <th className="py-3 px-4">Timestamp</th>
+                            <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider font-bold text-xs">
+                                <th className="py-3.5 px-4">Event Action</th>
+                                <th className="py-3.5 px-4">Status</th>
+                                <th className="py-3.5 px-4">Details</th>
+                                <th className="py-3.5 px-4">Client IP</th>
+                                <th className="py-3.5 px-4">Timestamp</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                        <tbody className="divide-y divide-slate-200 text-slate-800 font-medium">
                             {logs.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="py-8 text-center text-slate-500">
+                                    <td colSpan={5} className="py-8 text-center text-slate-500 font-medium">
                                         No audit logs recorded yet.
                                     </td>
                                 </tr>
                             ) : (
                                 logs.map((log) => (
-                                    <tr key={log._id} className="hover:bg-slate-800/40 transition-colors">
-                                        <td className="py-3 px-4 font-semibold text-white">
+                                    <tr key={log._id} className="hover:bg-slate-100 transition-colors">
+                                        <td className="py-3.5 px-4 font-bold text-slate-900">
                                             {formatActionName(log.action)}
                                         </td>
-                                        <td className="py-3 px-4">
+                                        <td className="py-3.5 px-4">
                                             <span
-                                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                                className={`inline-block px-3 py-1 rounded-md text-xs font-bold ${
                                                     log.status === "SUCCESS"
-                                                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                                        : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                                                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                                        : "bg-rose-50 text-rose-800 border border-rose-200"
                                                 }`}
                                             >
-                                                {log.status === "SUCCESS" ? (
-                                                    <CheckCircle2 className="w-3 h-3" />
-                                                ) : (
-                                                    <XCircle className="w-3 h-3" />
-                                                )}
                                                 {log.status}
                                             </span>
                                         </td>
-                                        <td className="py-3 px-4 text-slate-300 max-w-xs truncate">
+                                        <td className="py-3.5 px-4 text-slate-700 max-w-xs truncate font-mono text-xs">
                                             {log.details || "-"}
                                         </td>
-                                        <td className="py-3 px-4 font-mono text-slate-400">
+                                        <td className="py-3.5 px-4 font-mono text-slate-600 text-xs">
                                             {log.ipAddress}
                                         </td>
-                                        <td className="py-3 px-4 text-slate-400 flex items-center gap-1.5">
-                                            <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                        <td className="py-3.5 px-4 text-slate-600 text-xs">
                                             {new Date(log.createdAt).toLocaleString()}
                                         </td>
                                     </tr>
