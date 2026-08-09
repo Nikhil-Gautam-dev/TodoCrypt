@@ -5,7 +5,6 @@ import { useAuth } from "../auth/useAuth";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/ui/Card";
-import { Lock, Mail, UserPlus } from "lucide-react";
 
 export default function Signup() {
     const [email, setEmail] = useState("");
@@ -15,20 +14,16 @@ export default function Signup() {
     const navigate = useNavigate();
     const { isAuthenticated, isLoading } = useAuth();
 
-    // Redirect if already authenticated
     useEffect(() => {
         if (!isLoading && isAuthenticated) {
             navigate("/dashboard");
         }
     }, [isAuthenticated, isLoading, navigate]);
 
-    // Show loading while checking authentication
     if (isLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                </div>
+            <div className="min-h-screen flex items-center justify-center p-4 bg-[#F8FAFC]">
+                <p className="text-slate-500 text-xs">Loading...</p>
             </div>
         );
     }
@@ -49,61 +44,52 @@ export default function Signup() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4">
-            <Card className="w-full max-w-md border-white/5 bg-zinc-900/40 backdrop-blur-md shadow-2xl">
-                <CardHeader className="space-y-1 text-center">
-                    <div className="flex justify-center mb-4">
-                        <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20">
-                            <UserPlus className="w-10 h-10 text-primary" />
-                        </div>
-                    </div>
-                    <CardTitle className="text-2xl font-bold tracking-tight text-white">Create Account</CardTitle>
-                    <CardDescription>Join TodoCrypt to secure your tasks</CardDescription>
+        <div className="min-h-screen flex items-center justify-center p-4 bg-[#F8FAFC]">
+            <Card className="w-full max-w-sm border border-[#E2E8F0] bg-white rounded-xl shadow-md">
+                <CardHeader className="space-y-1 text-center pb-4">
+                    <CardTitle className="text-xl font-bold text-slate-900">Create Account</CardTitle>
+                    <CardDescription className="text-xs text-slate-500">Register to start managing encrypted items</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleSubmit}>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-3">
                         {error && (
-                            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-medium">
+                            <div className="p-2.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
                                 {error}
                             </div>
                         )}
-                        <div className="space-y-2">
-                            <div className="relative">
-                                <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                                <Input
-                                    type="email"
-                                    placeholder="Email address"
-                                    className="pl-10"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
-                                />
-                            </div>
+                        <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-700">Email Address</label>
+                            <Input
+                                type="email"
+                                placeholder="name@example.com"
+                                className="bg-[#F8FAFC] border-[#CBD5E1] text-slate-900 text-xs placeholder:text-slate-400 focus-visible:ring-emerald-500"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
                         </div>
-                        <div className="space-y-2">
-                            <div className="relative">
-                                <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                                <Input
-                                    type="password"
-                                    placeholder="Password"
-                                    className="pl-10"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
-                            </div>
+                        <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-700">Password</label>
+                            <Input
+                                type="password"
+                                placeholder="••••••••"
+                                className="bg-[#F8FAFC] border-[#CBD5E1] text-slate-900 text-xs placeholder:text-slate-400 focus-visible:ring-emerald-500"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
                         </div>
                     </CardContent>
-                    <CardFooter className="flex flex-col gap-4">
+                    <CardFooter className="flex flex-col gap-3 pt-2">
                         <Button
-                            className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20"
+                            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-md shadow-xs"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? "Creating Account..." : "Create Secure Vault"}
+                            {isSubmitting ? "Creating..." : "Create Account"}
                         </Button>
-                        <p className="text-center text-sm text-muted-foreground">
+                        <p className="text-center text-xs text-slate-500">
                             Already have an account?{" "}
-                            <Link to="/login" className="text-primary hover:text-primary/80 hover:underline font-medium transition-colors">
+                            <Link to="/login" className="text-emerald-700 hover:underline font-semibold">
                                 Login
                             </Link>
                         </p>

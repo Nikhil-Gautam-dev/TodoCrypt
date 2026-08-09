@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import createAuthRouter from "./routes/auth.routes";
 import createUserRouter from "./routes/user.routes";
 import createTodoRouter from "./routes/todo.routes";
+import createSecurityRouter from "./routes/security.routes";
 
 export default function createApiRouter(): Router {
     const apiRouter = Router();
@@ -18,6 +19,7 @@ export default function createApiRouter(): Router {
     apiRouter.use("/auth", createAuthRouter());
     apiRouter.use("/user", createUserRouter());
     apiRouter.use("/todo", createTodoRouter());
+    apiRouter.use("/security", createSecurityRouter());
 
     return apiRouter;
 }

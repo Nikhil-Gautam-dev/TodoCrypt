@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    /* Deep Zinc/Violet Dark Theme */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    /* Clean Light Theme (Linear / Supabase Light Style) */
+    --background: 210 40% 98%; /* #F8FAFC Canvas */
+    --foreground: 222 47% 11%; /* #0F172A Deep Slate Text */
 
-    --card: 240 10% 6%;
-    --card-foreground: 0 0% 98%;
+    --card: 0 0% 100%; /* #FFFFFF Elevated Card */
+    --card-foreground: 222 47% 11%;
 
-    --popover: 240 10% 6%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 20% 98%;
+    --primary: 160 84% 39%; /* #10B981 Emerald */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 210 40% 96.1%; /* #F1F5F9 Inset */
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215 16% 47%; /* #64748B Subtitle */
 
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 210 40% 96.1%; /* #F1F5F9 Light Slate Accent */
+    --accent-foreground: 222 47% 11%; /* #0F172A Dark Slate Text */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 263.4 70% 50.4%;
+    --border: 214 32% 91%; /* #E2E8F0 Subtle Border */
+    --input: 214 32% 85%; /* #CBD5E1 Input Border */
+    --ring: 160 84% 39%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
   }
 }
 
@@ -43,11 +43,8 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-[#F8FAFC] text-[#0F172A] antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
-    background-image:
-      radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.15), transparent 40%),
-      radial-gradient(circle at 80% 10%, rgba(76, 29, 149, 0.1), transparent 30%);
-    background-attachment: fixed;
+    background-color: #F8FAFC;
   }
 }
